@@ -1,0 +1,6 @@
+{
+  "name": "BIBI – PIZZA",
+  "description": "Pizzaria napolitana de longa fermentação com farinha 00 em Santa Mônica, Florianópolis. Rodízio, à la carte e delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-wine-950: #140507;
+  --color-wine-900: #50040F;
+  --color-wine-800: #6B0F1A;
+  --color-wine-700: #851826;
+  --color-cream-50: #FBF7F0;
+  --color-cream-100: #F4ECE0;
+  --color-cream-200: #E8DAC6;
+  --color-gold-300: #FFE09A;
+  --color-gold-400: #F5C76B;
+  --color-gold-500: #E8B04B;
+  --color-gold-600: #CC9432;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #140507;
+    color: #FBF7F0;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Utilitário para esconder barra de rolagem mantendo o scroll suave */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Máscara radial suave para camadas de pizza sobre fundo escuro */
+.pizza-layer-mask {
+  -webkit-mask-image: radial-gradient(circle at center, #000 56%, rgba(0, 0, 0, 0.88) 65%, transparent 74%);
+  mask-image: radial-gradient(circle at center, #000 56%, rgba(0, 0, 0, 0.88) 65%, transparent 74%);
+}
+
+.pizza-ring-mask {
+  -webkit-mask-image: radial-gradient(circle at center, #000 52%, rgba(0, 0, 0, 0.82) 63%, transparent 72%);
+  mask-image: radial-gradient(circle at center, #000 52%, rgba(0, 0, 0, 0.82) 63%, transparent 72%);
+}
+
+/* Texto dourado metálico sutil para marca BIBI – PIZZA */
+.gold-text-gradient {
+  background: linear-gradient(120deg, #FFE4A3 0%, #E8B04B 35%, #FFF4D2 50%, #D99B30 72%, #F5C76B 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShine 7s linear infinite;
+}
+
+@keyframes goldShine {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+/* Brilho deslizante para botões principais */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  transform: translateX(-160%) skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: btnShimmerSlide 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes btnShimmerSlide {
+  0%, 55% {
+    transform: translateX(-160%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(340%) skewX(-22deg);
+  }
+}
+
+/* Faixa cinética horizontal (Marquee) */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Rotação lenta para selo artesanal */
+.animate-spin-slow {
+  animation: slowSpin 22s linear infinite;
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Pulso contínuo de atração para o WhatsApp oficial */
+.whatsapp-pulse-ring {
+  position: relative;
+}
+
+.whatsapp-pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid #25D366;
+  opacity: 0.7;
+  animation: waPulse 2.1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes waPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-text-gradient,
+  .btn-shimmer::after,
+  .marquee-track,
+  .animate-spin-slow,
+  .whatsapp-pulse-ring::before {
+    animation: none !important;
+  }
+}
