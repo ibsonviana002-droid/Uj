@@ -3,7 +3,9 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Check,
   CupSoda,
+  FileDown,
   Flame,
+  Loader2,
   Plus,
   Search,
   Sparkles,
@@ -20,6 +22,7 @@ import {
   formatBRL,
 } from '../data/menuData';
 import { OliveFlourish } from './Ornaments';
+import { downloadBibiPdf } from '../utils/generateBibiPdf';
 
 export type PizzaSize = 'media' | 'grande';
 
@@ -244,6 +247,16 @@ export const Menu: React.FC<MenuProps> = ({ onAddToCart }) => {
   const [activeCategory, setActiveCategory] = useState<MenuCategoryId>('tradicionais');
   const [activeFilter, setActiveFilter] = useState<'all' | MenuFilterTag>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const handleMenuPdf = async () => {
+    try {
+      setDownloadingPdf(true);
+      await downloadBibiPdf();
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   const activeTabInfo = MENU_CATEGORIES.find((c) => c.id === activeCategory);
 
@@ -304,26 +317,42 @@ export const Menu: React.FC<MenuProps> = ({ onAddToCart }) => {
             </h2>
           </div>
 
-          <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-[#140507]/45 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar pizza, ingrediente ou vinho..."
-              aria-label="Buscar no cardápio"
-              className="w-full min-h-[46px] pl-11 pr-10 py-2.5 rounded-full bg-white border border-[#140507]/14 text-sm text-[#140507] placeholder:text-[#140507]/45 focus:outline-none focus:ring-2 focus:ring-[#50040F] shadow-sm"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Limpar busca"
-                className="w-8 h-8 flex items-center justify-center rounded-full text-[#140507]/50 hover:text-[#140507] absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+            <button
+              type="button"
+              onClick={handleMenuPdf}
+              disabled={downloadingPdf}
+              className="min-h-[46px] px-5 py-2.5 rounded-full bg-[#50040F] text-[#FFE09A] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#6B0F1A] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-70 shadow-sm"
+            >
+              {downloadingPdf ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FileDown className="w-4 h-4" />
+              )}
+              <span>{downloadingPdf ? 'Gerando PDF...' : 'Baixar PDF'}</span>
+            </button>
+
+            <div className="relative w-full md:w-72">
+              <Search className="w-4 h-4 text-[#140507]/45 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar pizza, ingrediente ou vinho..."
+                aria-label="Buscar no cardápio"
+                className="w-full min-h-[46px] pl-11 pr-10 py-2.5 rounded-full bg-white border border-[#140507]/14 text-sm text-[#140507] placeholder:text-[#140507]/45 focus:outline-none focus:ring-2 focus:ring-[#50040F] shadow-sm"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Limpar busca"
+                  className="w-8 h-8 flex items-center justify-center rounded-full text-[#140507]/50 hover:text-[#140507] absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

@@ -1,9 +1,49 @@
-import React from 'react';
-import { Instagram, MapPin, MessageCircle, Clock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  FileDown,
+  Instagram,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Share2,
+} from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { BibiEmblem } from './Navbar';
+import { canSharePdfFile, downloadBibiPdf, shareBibiPdf } from '../utils/generateBibiPdf';
 
 export const Footer: React.FC = () => {
+  const [pdfStatus, setPdfStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => {
+    setCanShare(canSharePdfFile());
+  }, []);
+
+  const handleDownloadPdf = async () => {
+    try {
+      setPdfStatus('loading');
+      await downloadBibiPdf();
+      setPdfStatus('done');
+      window.setTimeout(() => setPdfStatus('idle'), 4000);
+    } catch {
+      setPdfStatus('error');
+      window.setTimeout(() => setPdfStatus('idle'), 4000);
+    }
+  };
+
+  const handleSharePdf = async () => {
+    try {
+      setPdfStatus('loading');
+      await shareBibiPdf();
+      setPdfStatus('done');
+      window.setTimeout(() => setPdfStatus('idle'), 4000);
+    } catch {
+      setPdfStatus('idle');
+    }
+  };
+
   return (
     <footer className="bg-[#50040F] text-[#FBF7F0] pt-14 pb-24 lg:pb-12 px-4 sm:px-6 lg:px-8 border-t border-[#E8B04B]/20">
       <div className="max-w-7xl mx-auto">
@@ -42,7 +82,7 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* Coluna 3: Navegação e Redes */}
+          {/* Coluna 3: Navegação, Redes e PDF direto */}
           <div className="md:col-span-3 space-y-3">
             <h3 className="font-serif text-xl font-semibold text-[#FBF7F0]">
               Navegação & Redes
@@ -77,6 +117,48 @@ export const Footer: React.FC = () => {
               </a>
               <span className="text-xs text-[#FBF7F0]/65">{SITE_CONFIG.instagramHandle}</span>
             </div>
+
+            <div className="pt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={pdfStatus === 'loading'}
+                className="min-h-[44px] px-4 py-2 rounded-full bg-[#E8B04B] text-[#140507] text-xs font-bold flex items-center gap-2 hover:bg-[#F5C76B] active:scale-[0.97] transition-all cursor-pointer disabled:opacity-70"
+              >
+                {pdfStatus === 'loading' ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : pdfStatus === 'done' ? (
+                  <CheckCircle2 className="w-4 h-4" />
+                ) : (
+                  <FileDown className="w-4 h-4" />
+                )}
+                <span>
+                  {pdfStatus === 'loading'
+                    ? 'Gerando PDF...'
+                    : pdfStatus === 'done'
+                    ? 'PDF baixado!'
+                    : 'Baixar PDF'}
+                </span>
+              </button>
+
+              {canShare && (
+                <button
+                  type="button"
+                  onClick={handleSharePdf}
+                  disabled={pdfStatus === 'loading'}
+                  className="min-h-[44px] px-4 py-2 rounded-full border border-[#E8B04B]/60 text-[#FFE09A] text-xs font-semibold flex items-center gap-1.5 hover:bg-[#E8B04B]/15 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-70"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Enviar PDF</span>
+                </button>
+              )}
+            </div>
+
+            {pdfStatus === 'error' && (
+              <p className="text-[11px] text-[#FFE09A]">
+                Não foi possível gerar o PDF agora. Tente novamente.
+              </p>
+            )}
           </div>
         </div>
 
